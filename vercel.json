@@ -1,5 +1,12 @@
 {
-  "rewrites": [
-    { "source": "/api/webhook", "destination": "/api/webhook.js" }
-  ]
+    "rewrites":  [
+                     {
+                         "destination":  "/api/webhook.js",
+                         "source":  "/api/webhook"
+                     },
+                     {
+                         "destination":  "/privacy-policy/index.html",
+                         "source":  "/privacy-policy"
+                     }
+                 ]
 }
