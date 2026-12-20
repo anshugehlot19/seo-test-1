@@ -1,7 +1,6 @@
 <!DOCTYPE html><html dir="ltr" lang="en-US" class="lenis"><head>
 <meta name="color-scheme" content="dark light">
-<meta name="view-transition" content="same-origin">
-<style id="__od_base__">html,body{background:#08090a!important;color:#eeeee8!important;margin:0}html{scrollbar-gutter:stable}@view-transition{navigation:none!important}</style>
+<style id="__od_base__">html,body{background:#08090a!important;color:#eeeee8!important;margin:0}html{scrollbar-gutter:stable}</style>
 
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width">
@@ -126,11 +125,25 @@
   window.addEventListener('load', fix);
   // run asap when body appears
   var mo=new MutationObserver(function(){ killBad(); fixText(); });
+  function clearStaleVT(){ try{ var vt=document.getElementById('view-transition-styles'); if(vt && !window.__od_vt_active) vt.remove(); }catch(e){} }
+  // Prevent a spurious post-reveal closing/exit view-transition on fresh page load or bfcache restore.
+  window.__od_vt_active=false;
+  document.addEventListener('DOMContentLoaded', function(){ clearStaleVT(); });
+  window.addEventListener('load', function(){ clearStaleVT(); });
+  window.addEventListener('pageshow', function(){ clearStaleVT(); });
+  // Track active SPA transitions (Framer inserts/removes #view-transition-styles).
+  (function(){
+    var root=document.documentElement;
+    var vtObs=new MutationObserver(function(){
+      var has=document.getElementById('view-transition-styles');
+      window.__od_vt_active=!!has;
+    });
+    vtObs.observe(root,{childList:true,subtree:true});
+  })();
   function start(){ if(document.body){ fix(); mo.observe(document.body,{childList:true,subtree:true,characterData:true}); } else { requestAnimationFrame(start); } }
   start();
   setTimeout(fix,0); setTimeout(fix,100); setTimeout(fix,500); setTimeout(fix,1500); setTimeout(fix,3000);
 })();</script>
-<script id="__od_navfix__">(function(){document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null; if(!a) return; if(a.target==='_blank'||a.hasAttribute('download')) return; var href=a.getAttribute('href')||''; if(href.startsWith('#')||href.startsWith('mailto:')||href.startsWith('tel:')||href.startsWith('javascript:')) return; try{var u=new URL(a.href,location.href); if(u.origin!==location.origin) return; if(u.pathname===location.pathname && u.hash){ return; } e.preventDefault(); e.stopImmediatePropagation(); location.href=u.href;}catch(err){}},true);})();</script>
 </head>
 <body>
 	<script async="" src="https://events.framer.com/script?v=2" data-fid="77571d1bdddba544e8b4bf8e7acad9f1d794ecdf48bd235029c88ae88c302b25" data-no-nt=""></script>
