@@ -124,8 +124,13 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fix, {once:false});
   window.addEventListener('load', fix);
   // run asap when body appears
-  var mo=new MutationObserver(function(){ killBad(); fixText(); });
+  var mo=new MutationObserver(function(){ killBad(); fixText(); fixRwtr(); });
   function clearStaleVT(){ try{ var vt=document.getElementById('view-transition-styles'); if(vt && !window.__od_vt_active) vt.remove(); }catch(e){} }
+  function fixRwtr(){ try{ if(!document.documentElement.classList.contains('rw-hold-pt')) return; var s=sessionStorage.getItem('rw-pt'); if(!s) return; var p=JSON.parse(s); var nameEl=document.querySelector('.rwtr-name span'); if(nameEl&&p&&p.n&&nameEl.textContent!==p.n) nameEl.textContent=p.n; var pathEl=document.querySelector('.rwtr-k span:last-child'); if(pathEl&&p&&p.p&&pathEl.textContent!==p.p) pathEl.textContent=p.p; }catch(e){} }
+  (function(){ var rafId=null; function rafLoop(){ if(document.documentElement.classList.contains('rw-hold-pt')){ fixRwtr(); rafId=requestAnimationFrame(rafLoop); } else { rafId=null; } }
+    var obs=new MutationObserver(function(){ if(document.documentElement.classList.contains('rw-hold-pt')&&!rafId){ rafId=requestAnimationFrame(rafLoop); } });
+    if(document.documentElement) obs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  })();
   // Prevent a spurious post-reveal closing/exit view-transition on fresh page load or bfcache restore.
   window.__od_vt_active=false;
   document.addEventListener('DOMContentLoaded', function(){ clearStaleVT(); });
@@ -142,7 +147,7 @@
   })();
   function start(){ if(document.body){ fix(); mo.observe(document.body,{childList:true,subtree:true,characterData:true}); } else { requestAnimationFrame(start); } }
   start();
-  setTimeout(fix,0); setTimeout(fix,100); setTimeout(fix,500); setTimeout(fix,1500); setTimeout(fix,3000);
+  setTimeout(fix,0); setTimeout(fix,100); setTimeout(fix,500); setTimeout(fix,1500); setTimeout(fix,3000); setInterval(fixRwtr, 60);
 })();</script>
 </head>
 <body>
